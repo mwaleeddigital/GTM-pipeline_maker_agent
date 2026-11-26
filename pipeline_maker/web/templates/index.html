@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline Maker Agent</title>
+<meta name="description" content="Twelve GTM workflows on Claude: signals, data, outreach and pipeline for US fintech accounts.">
+<style>/*__CSS__*/</style>
+<!--__SNAPSHOT__-->
+</head>
+<body x-data="app()" x-init="init()">
+<div class="glow" aria-hidden="true"></div>
+
+<!-- Floating nav -->
+<nav class="sticky top-4 z-30 mx-auto mt-4 flex w-[min(1080px,calc(100%-2rem))] items-center gap-3 rounded-full bg-panel/85 px-3 py-2 backdrop-blur-xl"
+     style="box-shadow:0 0 0 1px var(--hair), var(--shadow)" aria-label="Main">
+  <a href="#top" class="flex items-center gap-2 pl-1 pr-2">
+    <span class="grid size-7 place-items-center rounded-full bg-ink text-page"><i data-lucide="workflow" class="size-4"></i></span>
+    <span class="text-[14px] font-medium tracking-[-0.01em]">Pipeline Maker</span>
+  </a>
+  <div class="hidden items-center gap-1 text-[13px] text-ink-3 md:flex">
+    <a href="#workflows" class="rounded-full px-3 py-1 hover:text-ink">Workflows</a>
+    <a href="#accounts" class="rounded-full px-3 py-1 hover:text-ink">Accounts</a>
+    <a href="#approvals" class="rounded-full px-3 py-1 hover:text-ink">Approvals <span class="num text-accent" x-text="s?.counts.approvals || ''"></span></a>
+    <a href="#runs" class="rounded-full px-3 py-1 hover:text-ink">Runs</a>
+  </div>
+  <div class="ml-auto flex items-center gap-1.5">
+    <button type="button" class="pill" @click="keyOpen = true" :disabled="demo">
+      <span class="size-1.5 rounded-full" :class="s?.live ? 'bg-good' : 'bg-warn'"></span>
+      <span x-text="s?.live ? 'Claude live' : 'Rules mode'"></span>
+      <i data-lucide="key-round" class="size-3.5 text-ink-3" x-show="!demo"></i>
+    </button>
+    <button type="button" class="grid size-8 place-items-center rounded-full text-ink-2 hover:bg-sunk" @click="toggleTheme()" aria-label="Toggle theme">
+      <i data-lucide="moon" class="size-4" x-show="theme === 'light'"></i><i data-lucide="sun" class="size-4" x-show="theme === 'dark'"></i>
+    </button>
+  </div>
+</nav>
+
+<main id="top" class="relative z-10 mx-auto w-[min(1180px,calc(100%-2rem))] pb-24">
+
+  <template x-if="demo">
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[12.5px] text-ink-2">
+      <span class="pill"><span class="size-1.5 rounded-full bg-accent"></span>Recorded run</span>
+      <span>Real public data from <span x-text="s?.counts.watched"></span> US fintech companies. Clone the repo and add a Claude key to run it yourself.</span>
+    </div>
+  </template>
+
+  <template x-if="error">
+    <div class="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-ink px-4 py-2 text-[13px] text-page shadow-lg">
+      <span x-text="error"></span><button @click="error = ''" aria-label="Dismiss"><i data-lucide="x" class="size-4"></i></button>
+    </div>
+  </template>
+
+  <!-- Hero: prompt + triggers -->
+  <section class="mt-14 grid grid-cols-1 gap-4 lg:grid-cols-12" x-show="s" x-cloak>
+    <div class="rise lg:col-span-7">
+      <p class="pill"><span class="size-1.5 rounded-full bg-accent"></span><span x-text="'Building pipeline for ' + (s?.seller.name || '') + ', a fictional seller, in a real market'"></span></p>
+      <h1 class="mt-5 max-w-[19ch] text-[2.5rem] font-medium leading-[1.04] tracking-[-0.045em] sm:text-[3.2rem]">
+        <span class="num" x-text="n(s?.counts.signals)"></span> buying signals across <span class="num" x-text="s?.counts.watched"></span> US fintech accounts.
+      </h1>
+      <p class="lede mt-4 text-[15px]">
+        <span x-text="(s?.counts.tier.A || 0) + ' accounts are tier A'"></span>, read from <span class="num" x-text="n(s?.counts.jobs)"></span> open roles on public job boards and
+        <span class="num" x-text="n(s?.counts.news_signals)"></span> news signals. Twelve workflows take it from signal to approved sequence.
+      </p>
+      <form class="mt-7" @submit.prevent="ask()">
+        <label for="prompt" class="sr-only">Ask the agent</label>
+        <div class="shell"><div class="core flex items-center gap-2 p-1.5 pl-4">
+          <i data-lucide="sparkles" class="size-4 shrink-0 text-accent"></i>
+          <input id="prompt" x-model="prompt" class="min-w-0 flex-1 bg-transparent py-2 text-[14px] outline-none placeholder:text-ink-3"
+                 placeholder="Ask in plain words, e.g. which fintechs are hiring compliance staff?" autocomplete="off">
+          <button class="btn btn-ink" :disabled="asking || !prompt.trim()"><span x-text="asking ? 'Starting' : 'Run'"></span>
+            <i data-lucide="corner-down-right" class="size-3.5"></i></button>
+        </div></div>
+      </form>
+      <div class="mt-3 flex flex-wrap gap-1.5">
+        <template x-for="sug in suggestions" :key="sug">
+          <button type="button" class="pill hover:text-ink" @click="prompt = sug; ask()" x-text="sug"></button>
+        </template>
+      </div>
+    </div>
+
+    <div class="shell rise lg:col-span-5" style="animation-delay:90ms">
+      <div class="core h-full p-5 sm:p-6">
+        <h2 class="h2">Four ways a workflow starts</h2>
+        <ul class="mt-4 space-y-4 text-[13px]">
+          <li class="flex gap-3"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-sunk"><i data-lucide="terminal" class="size-4 text-ink-2"></i></span>
+            <div><p class="font-medium">Prompt</p><p class="text-ink-3">The box on the left, <code class="text-ink-2">pipeline-maker ask</code>, or Claude through MCP. The agent picks the workflow.</p></div></li>
+          <li class="flex gap-3"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-sunk"><i data-lucide="radar" class="size-4 text-ink-2"></i></span>
+            <div><p class="font-medium">Signal</p><p class="text-ink-3">When an account turns hot, research starts on it, then the sequence is written and queued.</p></div></li>
+          <li class="flex gap-3"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-sunk"><i data-lucide="webhook" class="size-4 text-ink-2"></i></span>
+            <div><p class="font-medium">Webhook</p><p class="text-ink-3">A form or a sequencer posts to <code class="text-ink-2">/hooks/data_cleanup</code> or <code class="text-ink-2">/hooks/reply_triage</code>.</p></div></li>
+          <li class="flex gap-3"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-sunk"><i data-lucide="clock" class="size-4 text-ink-2"></i></span>
+            <div class="min-w-0 flex-1"><p class="font-medium">Schedule</p>
+              <template x-for="j in s?.schedules || []" :key="j.name">
+                <p class="flex justify-between gap-3 text-ink-3"><span x-text="j.name"></span><span class="shrink-0 text-ink-2" x-text="j.when" :title="'cron: ' + j.cron"></span></p>
+              </template></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Strip -->
+  <section class="mt-4 grid grid-cols-2 overflow-hidden rounded-[20px] sm:grid-cols-3 lg:grid-cols-6" style="box-shadow:0 0 0 1px var(--hair)" x-show="s" x-cloak aria-label="Totals">
+    <template x-for="(it, i) in [
+        {l: 'Open roles read', v: n(s?.counts.jobs)}, {l: 'Compliance, risk, ops roles', v: n(s?.counts.pain_jobs)},
+        {l: 'Hiring signals', v: n(s?.counts.hiring_signals)}, {l: 'News signals', v: n(s?.counts.news_signals)},
+        {l: 'Tier A and B', v: (s?.counts.tier.A || 0) + ' + ' + (s?.counts.tier.B || 0)}, {l: 'Claude cost, all runs', v: cost(s?.counts.cost)}]" :key="it.l">
+      <div class="bg-panel/60 p-4" :style="i ? 'box-shadow: inset 1px 0 0 var(--hair)' : ''">
+        <p class="label" x-text="it.l"></p><p class="mt-1 text-[1.3rem] font-medium tracking-[-0.03em] num" x-text="it.v"></p>
+      </div>
+    </template>
+  </section>
+
+  <!-- Workflows -->
+  <section id="workflows" class="mt-24 scroll-mt-24" x-show="s" x-cloak>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div><h2 class="text-[1.6rem] font-medium tracking-[-0.03em]">Twelve workflows, three skills each</h2>
+        <p class="lede mt-2">Each workflow is an agent with three skills. With a Claude key, Claude decides which skill to call and when; without one, the same skills run in a fixed order with rules.</p></div>
+      <button class="btn btn-ink" @click="runAll()" :disabled="demo"><i data-lucide="play" class="size-3.5"></i>Run all twelve</button>
+    </div>
+    <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <template x-for="g in s?.groups || []" :key="g">
+        <div :class="'g-' + g">
+          <div class="flex items-center gap-2 px-1"><span class="gdot"></span><h3 class="text-[13px] font-medium" x-text="g"></h3></div>
+          <div class="gbar mt-2"></div>
+          <div class="mt-3 space-y-3">
+            <template x-for="w in group(g)" :key="w.id">
+              <article class="shell"><div class="core flex h-full min-h-[236px] flex-col p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <h4 class="text-[14.5px] font-medium tracking-[-0.01em]" x-text="w.title"></h4>
+                  <button class="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-page disabled:opacity-40" @click="start(w.id)"
+                          :aria-label="(demo ? 'Show last run of ' : 'Run ') + w.title" :disabled="demo && !w.last_run">
+                    <i data-lucide="play" class="size-3"></i></button>
+                </div>
+                <p class="mt-1 text-[12.5px] leading-snug text-ink-3" x-text="w.summary"></p>
+                <ul class="mb-3 mt-3 space-y-1">
+                  <template x-for="k in w.skills" :key="k.name">
+                    <li class="flex items-center gap-1.5 text-[12px] text-ink-2"><span class="size-1 rounded-full bg-mute"></span>
+                      <span x-text="k.title"></span><i data-lucide="sparkles" class="size-3 text-accent" x-show="k.llm" title="Uses Claude when a key is set"></i></li>
+                  </template>
+                </ul>
+                <button type="button" class="mt-auto flex items-center gap-1.5 pt-3 text-left text-[11.5px] text-ink-3" style="box-shadow: inset 0 1px 0 var(--hair)"
+                        @click="w.last_run && watch(w.last_run.id)" :disabled="!w.last_run">
+                  <template x-if="w.last_run"><span class="flex items-center gap-1.5">
+                    <span class="font-medium" :class="'s-' + w.last_run.status" x-text="w.last_run.status"></span>
+                    <span x-text="ago(w.last_run.started)"></span><span class="badge" :class="'m-' + w.last_run.mode" x-text="w.last_run.mode"></span>
+                    <i data-lucide="chevron-right" class="size-3"></i></span></template>
+                  <template x-if="!w.last_run"><span>Not run yet</span></template>
+                </button>
+              </div></article>
+            </template>
+          </div>
+        </div>
+      </template>
+    </div>
+  </section>
+
+  <!-- Accounts -->
+  <section id="accounts" class="mt-24 scroll-mt-24" x-show="s" x-cloak>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div><h2 class="text-[1.6rem] font-medium tracking-[-0.03em]">Accounts, ranked</h2>
+        <p class="lede mt-2">ICP score from segment, live signals, hiring and location, with a reason for every point. Open an account for its brief, signals and sequence.</p></div>
+      <div class="seg" role="group" aria-label="Tier">
+        <template x-for="t in ['A', 'B', 'C', 'all']" :key="t">
+          <button type="button" :aria-pressed="accountsTier === t" @click="accountsTier = t; icons()" x-text="t === 'all' ? 'All' : 'Tier ' + t"></button>
+        </template>
+      </div>
+    </div>
+    <div class="shell mt-6"><div class="core overflow-x-auto">
+      <table class="tbl min-w-[760px]">
+        <thead><tr><th>Company</th><th>Tier</th><th class="w-44">ICP score</th><th class="r">Signal</th><th>Why now</th><th>Owner</th></tr></thead>
+        <tbody>
+          <template x-for="a in accounts()" :key="a.domain">
+            <tr class="cursor-pointer" @click="openAccount(a.domain)">
+              <td><p class="font-medium" x-text="a.name"></p><p class="text-[12px] text-ink-3" x-text="a.segment"></p></td>
+              <td><span class="badge" :class="a.tier === 'A' ? 'm-claude' : 'm-rules'" x-text="a.tier || '–'"></span></td>
+              <td><div class="flex items-center gap-2"><div class="track flex-1"><div class="bar bg-accent" :style="`width:${a.score || 0}%`"></div></div><span class="w-7 text-right num" x-text="a.score"></span></div></td>
+              <td class="r" x-text="Math.round(a.signal)"></td>
+              <td class="max-w-[340px]"><p class="truncate text-ink-2" x-text="a.why || '–'" :title="a.why"></p></td>
+              <td class="whitespace-nowrap text-ink-2" x-text="a.owner || '–'"></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div></div>
+  </section>
+
+  <!-- Approvals -->
+  <section id="approvals" class="mt-24 scroll-mt-24" x-show="s" x-cloak>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div><h2 class="text-[1.6rem] font-medium tracking-[-0.03em]">Waiting for a person</h2>
+        <p class="lede mt-2">Nothing is sent and no CRM record changes until someone approves it here, in the CLI, or through Claude.</p></div>
+      <div class="seg max-w-full overflow-x-auto" role="group" aria-label="Kind">
+        <template x-for="k in ['all', 'sequence', 'reply', 'champion_note', 'new_company', 'crm_fixes', 'icp_draft']" :key="k">
+          <button type="button" class="shrink-0 whitespace-nowrap" :aria-pressed="approvalKind === k" @click="approvalKind = k" x-text="k === 'all' ? 'All' : kindLabel(k)"></button>
+        </template>
+      </div>
+    </div>
+    <div class="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <template x-for="a in pending().slice(0, 12)" :key="a.id">
+        <article class="shell"><div class="core flex h-full flex-col p-4">
+          <div class="flex items-center justify-between gap-2"><span class="badge m-rules" x-text="kindLabel(a.kind)"></span><span class="text-[11.5px] text-ink-3" x-text="ago(a.created_at)"></span></div>
+          <h3 class="mt-2 text-[14px] font-medium" x-text="a.title"></h3>
+          <div class="mt-2 flex-1 text-[12.5px] text-ink-2">
+            <template x-if="a.kind === 'sequence'"><div><p class="text-ink-3" x-text="a.payload.angle"></p><p class="mt-2 font-medium text-ink" x-text="a.payload.steps[0].subject"></p><p class="mt-1 line-clamp-4 whitespace-pre-line" x-text="a.payload.steps[0].body"></p></div></template>
+            <template x-if="a.kind === 'reply'"><div><p class="line-clamp-2 italic text-ink-3" x-text="'“' + a.payload.their_message + '”'"></p><p class="mt-2 line-clamp-4" x-text="a.payload.draft"></p></div></template>
+            <template x-if="a.kind === 'champion_note'"><p class="line-clamp-5" x-text="a.payload.body"></p></template>
+            <template x-if="a.kind === 'new_company'"><p><span x-text="a.payload.headline"></span> <span class="text-ink-3" x-text="'(' + a.payload.source + ', ' + a.payload.date + ')'"></span></p></template>
+            <template x-if="a.kind === 'crm_fixes'"><ul class="space-y-1"><template x-for="f in a.payload.plan.slice(0, 4)"><li class="line-clamp-1" x-text="f.action.replace('_', ' ') + ': ' + f.why"></li></template><li class="text-ink-3" x-text="a.payload.plan.length > 4 ? '+ ' + (a.payload.plan.length - 4) + ' more' : ''"></li></ul></template>
+            <template x-if="a.kind === 'icp_draft'"><p x-text="(a.payload.segments || []).slice(0, 5).map(x => x.segment).join(', ')"></p></template>
+          </div>
+          <div class="mt-4 flex gap-2">
+            <button class="btn btn-ink" @click="decide(a, true)" :disabled="demo"><i data-lucide="check" class="size-3.5"></i>Approve</button>
+            <button class="btn btn-ghost" @click="decide(a, false)" :disabled="demo">Reject</button>
+          </div>
+        </div></article>
+      </template>
+      <template x-if="!pending().length"><p class="text-ink-3">Nothing waiting.</p></template>
+    </div>
+  </section>
+
+  <!-- Runs and funnel -->
+  <section id="runs" class="mt-24 grid scroll-mt-24 grid-cols-1 gap-4 lg:grid-cols-12" x-show="s" x-cloak>
+    <div class="lg:col-span-7">
+      <h2 class="text-[1.6rem] font-medium tracking-[-0.03em]">Recent runs</h2>
+      <p class="lede mt-2">Every run keeps each skill call with its arguments, result, timing, and whether Claude or rules handled it.</p>
+      <div class="shell mt-6"><div class="core divide-y divide-[var(--hair)]">
+        <template x-for="r in (s?.runs || []).slice(0, 12)" :key="r.id">
+          <button type="button" class="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-[var(--shell)]" @click="watch(r.id)">
+            <span class="mt-1.5 size-1.5 shrink-0 rounded-full" :class="r.status === 'done' ? 'bg-good' : r.status === 'failed' ? 'bg-crit' : 'bg-warn pulse'"></span>
+            <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-x-2 text-[13px]"><span class="font-medium" x-text="r.title"></span>
+              <span class="text-ink-3" x-text="r.trigger + (r.parent_run ? ', after run ' + r.parent_run : '')"></span><span class="badge" :class="'m-' + r.mode" x-text="r.mode"></span></span>
+              <span class="mt-0.5 block truncate text-[12.5px] text-ink-3" x-text="r.summary"></span></span>
+            <span class="shrink-0 text-[11.5px] text-ink-3" x-text="ago(r.started)"></span>
+          </button>
+        </template>
+      </div></div>
+    </div>
+    <div class="lg:col-span-5">
+      <h2 class="text-[1.6rem] font-medium tracking-[-0.03em]">Funnel</h2>
+      <p class="lede mt-2">Top: built by this run from public data. Bottom: outcomes from the sample CRM history.</p>
+      <div class="shell mt-6"><div class="core p-5">
+        <template x-for="st in s?.funnel?.built_this_run || []" :key="st.stage">
+          <div class="mb-3"><div class="flex justify-between text-[13px]"><span class="text-ink-2" x-text="st.stage"></span><span class="num font-medium" x-text="st.n"></span></div>
+            <div class="track mt-1"><div class="bar bg-accent" :style="`width:${w(st.n, s.funnel.built_this_run[0].n)}%`"></div></div></div>
+        </template>
+        <div class="my-4 h-px bg-[var(--hair)]"></div>
+        <table class="w-full text-[12.5px]"><thead><tr class="text-ink-3"><th class="pb-2 text-left font-normal">Sample CRM history</th><th class="pb-2 text-right font-normal">Signal</th><th class="pb-2 text-right font-normal">List</th><th class="pb-2 text-right font-normal">p</th></tr></thead>
+          <tbody><template x-for="t in s?.tests || []" :key="t.metric"><tr>
+            <td class="py-1.5 text-ink-2" x-text="t.metric"></td><td class="py-1.5 text-right num font-medium" x-text="pct(t.signal.rate)"></td>
+            <td class="py-1.5 text-right num text-ink-3" x-text="pct(t.list.rate)"></td>
+            <td class="py-1.5 text-right num" :class="t.conclusive ? 'text-good' : 'text-ink-3'" x-text="t.p.toFixed(2)"></td></tr></template></tbody></table>
+        <p class="mt-4 text-[12.5px] leading-relaxed text-ink-2" x-text="s?.report?.text"></p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- Connect -->
+  <section class="mt-24 grid grid-cols-1 gap-4 lg:grid-cols-2" x-show="s" x-cloak>
+    <div class="shell"><div class="core p-5 sm:p-6">
+      <h2 class="h2">Use it from Claude</h2>
+      <p class="mt-1 text-[13px] text-ink-3">Add this to Claude Desktop's MCP settings. Claude can then run any workflow and work the approval queue in a chat.</p>
+      <pre class="pre mt-4 font-mono" x-ref="mcp">{"mcpServers": {"pipeline-maker": {
+  "command": "pipeline-maker", "args": ["mcp"],
+  "env": {"ANTHROPIC_API_KEY": "optional"}}}}</pre>
+      <button class="btn btn-ghost mt-3" @click="copy($refs.mcp.textContent, 'mcp')"><i data-lucide="copy" class="size-3.5"></i><span x-text="copied === 'mcp' ? 'Copied' : 'Copy'"></span></button>
+    </div></div>
+    <div class="shell"><div class="core p-5 sm:p-6">
+      <h2 class="h2">Or the command line</h2>
+      <pre class="pre mt-4 overflow-x-auto font-mono">pipeline-maker list                     # the 12 workflows
+pipeline-maker ask "who is hiring AML staff?"
+pipeline-maker run hiring_signals
+pipeline-maker run personalised_sequences --domains ramp.com
+pipeline-maker serve                    # this app + webhooks
+pipeline-maker schedule                 # cron jobs
+pipeline-maker mcp                      # MCP server</pre>
+    </div></div>
+  </section>
+  <p class="mt-10 text-center text-[12px] text-ink-3">Companies, job posts and news are real and public. People, replies and CRM history are fictional (.example). Ledgerguard is a fictional seller.</p>
+</main>
+
+<!-- Drawer -->
+<div x-show="drawer" x-cloak class="fixed inset-0 z-40" @keydown.escape.window="drawer = null">
+  <div class="absolute inset-0 bg-black/30 backdrop-blur-[2px]" @click="drawer = null"></div>
+  <aside class="absolute inset-y-0 right-0 flex w-full max-w-[600px] flex-col bg-page" style="box-shadow:-1px 0 0 var(--hair), -24px 0 60px -30px rgba(0,0,0,.35)"
+         role="dialog" aria-modal="true" :aria-label="drawer === 'run' ? 'Run details' : 'Account details'">
+    <div class="flex items-center justify-between px-5 py-4" style="box-shadow: inset 0 -1px 0 var(--hair)">
+      <p class="text-[13px] text-ink-3" x-text="drawer === 'run' ? 'Run ' + (run?.id || '') : 'Account'"></p>
+      <button class="grid size-8 place-items-center rounded-full hover:bg-sunk" @click="drawer = null" aria-label="Close"><i data-lucide="x" class="size-4"></i></button>
+    </div>
+    <div class="flex-1 overflow-y-auto px-5 pb-10 pt-5">
+
+      <!-- Run -->
+      <template x-if="drawer === 'run' && run">
+        <div>
+          <div class="flex flex-wrap items-center gap-2" :class="'g-' + run.group"><span class="gdot"></span><span class="text-[12.5px] text-ink-3" x-text="run.group"></span>
+            <span class="badge" :class="'m-' + run.mode" x-text="run.mode"></span><span class="text-[12px] text-ink-3" x-text="'trigger: ' + run.trigger"></span></div>
+          <h2 class="mt-2 text-[1.5rem] font-medium tracking-[-0.03em]" x-text="run.title"></h2>
+          <p class="mt-1 flex items-center gap-1.5 text-[13px] font-medium" :class="'s-' + run.status">
+            <i data-lucide="loader-circle" class="size-3.5 animate-spin" x-show="['queued','running'].includes(run.status)"></i><span x-text="run.status"></span>
+            <span class="font-normal text-ink-3" x-show="run.cost" x-text="', ' + n(run.tokens_in + run.tokens_out) + ' tokens, ' + cost(run.cost)"></span></p>
+          <p class="mt-4 text-[14px] leading-relaxed text-ink-2" x-show="run.summary" x-text="run.summary"></p>
+          <ol class="mt-6 space-y-3">
+            <template x-for="st in steps()" :key="st.idx">
+              <li class="shell"><details class="core p-3.5">
+                <summary class="flex cursor-pointer list-none items-center gap-3">
+                  <span class="grid size-6 shrink-0 place-items-center rounded-full bg-sunk text-[11px] num" x-text="st.idx"></span>
+                  <span class="min-w-0 flex-1 truncate text-[13.5px] font-medium"><span x-text="st.title"></span>
+                    <span class="font-normal text-ink-3" x-text="hint(st.args)"></span></span>
+                  <span class="badge" :class="'m-' + st.mode" x-text="st.mode"></span>
+                  <span class="w-14 text-right text-[11.5px] text-ink-3 num" x-text="st.ms + ' ms'"></span>
+                </summary>
+                <p class="mt-3 text-[11.5px] text-ink-3">Arguments</p><pre class="pre mt-1" x-text="pretty(st.args)"></pre>
+                <p class="mt-3 text-[11.5px] text-ink-3">Result</p><pre class="pre mt-1 max-h-72 overflow-auto" x-text="pretty(st.preview)"></pre>
+              </details></li>
+            </template>
+          </ol>
+          <template x-for="c in run.children || []" :key="c.id">
+            <button class="btn btn-ghost mt-4" @click="watch(c.id)"><i data-lucide="corner-down-right" class="size-3.5"></i><span x-text="'Started next: ' + c.workflow.replace('_', ' ') + ' (run ' + c.id + ')'"></span></button>
+          </template>
+        </div>
+      </template>
+
+      <!-- Account -->
+      <template x-if="drawer === 'account' && account">
+        <div>
+          <p class="text-[12.5px] text-ink-3" x-text="account.company.industry + ', ' + account.company.domain"></p>
+          <h2 class="mt-1 text-[1.6rem] font-medium tracking-[-0.03em]" x-text="account.company.name"></h2>
+          <p class="mt-1 text-[13px] text-ink-2" x-text="account.company.description"></p>
+          <div class="mt-4 flex flex-wrap gap-2"><span class="pill" x-text="'Tier ' + (account.company.tier || '–')"></span><span class="pill num" x-text="'ICP ' + account.company.icp_score"></span>
+            <span class="pill" x-show="account.company.owner" x-text="account.company.owner"></span></div>
+          <h3 class="mt-6 text-[13px] font-medium">Why it scored <span class="num" x-text="account.company.icp_score"></span></h3>
+          <ul class="mt-2 space-y-1 text-[12.5px] text-ink-2"><template x-for="r in account.company.score_reasons"><li x-text="r"></li></template></ul>
+
+          <template x-if="account.brief"><div class="shell mt-6"><div class="core p-4">
+            <h3 class="text-[13px] font-medium">Brief</h3>
+            <p class="mt-2 text-[13px] text-ink-2" x-text="account.brief.summary"></p>
+            <p class="mt-3 text-[12px] text-ink-3">Why now</p><p class="text-[13px] text-ink-2" x-text="account.brief.why_now"></p>
+            <p class="mt-3 text-[12px] text-ink-3">Likely pains</p><ul class="mt-1 list-disc space-y-1 pl-4 text-[13px] text-ink-2"><template x-for="p in account.brief.pains"><li x-text="p"></li></template></ul>
+            <p class="mt-3 text-[12px] text-ink-3">Angle</p><p class="text-[13px] text-ink-2" x-text="account.brief.angle"></p>
+            <p class="mt-3 text-[12px] text-ink-3">Questions</p><ul class="mt-1 list-disc space-y-1 pl-4 text-[13px] text-ink-2"><template x-for="q in account.brief.questions"><li x-text="q"></li></template></ul>
+          </div></div></template>
+
+          <h3 class="mt-6 text-[13px] font-medium">Signals</h3>
+          <ul class="mt-2 space-y-2">
+            <template x-for="sg in account.signals"><li class="text-[12.5px]">
+              <a :href="sg.url" target="_blank" rel="noopener" class="text-ink hover:text-accent" x-text="sg.detail"></a>
+              <p class="text-[11.5px] text-ink-3" x-text="sg.source + ', ' + sg.date + ', ' + Math.round(sg.points || 0) + ' points now'"></p></li></template>
+          </ul>
+
+          <template x-if="account.sequence"><div class="mt-6">
+            <h3 class="text-[13px] font-medium">Sequence <span class="badge ml-1" :class="account.sequence.status === 'needs_edit' ? 'm-rules' : 'm-claude'" x-text="account.sequence.status"></span></h3>
+            <template x-for="st in account.sequence.steps"><div class="mt-3">
+              <p class="text-[12px] text-ink-3" x-text="'Day ' + st.day + ', ' + st.channel"></p>
+              <p class="text-[13px] font-medium" x-text="st.subject"></p><pre class="pre mt-1" x-text="st.body"></pre></div></template>
+          </div></template>
+        </div>
+      </template>
+    </div>
+  </aside>
+</div>
+
+<!-- Key dialog -->
+<div x-show="keyOpen" x-cloak class="fixed inset-0 z-50 grid place-items-center p-4" @keydown.escape.window="keyOpen = false">
+  <div class="absolute inset-0 bg-black/30" @click="keyOpen = false"></div>
+  <div class="shell relative w-full max-w-md"><div class="core p-6" role="dialog" aria-modal="true" aria-labelledby="key-title">
+    <h2 id="key-title" class="h2">Your Claude API key</h2>
+    <p class="mt-1 text-[13px] text-ink-3">Kept in this server's memory for the session only, never written to disk. Leave empty to switch back to rules mode.</p>
+    <input type="password" x-model="apiKey" class="field mt-4" placeholder="sk-ant-..." autocomplete="off">
+    <p class="mt-2 text-[12.5px] text-ink-2" x-text="keyMsg"></p>
+    <div class="mt-4 flex justify-end gap-2"><button class="btn btn-ghost" @click="keyOpen = false">Close</button><button class="btn btn-ink" @click="saveKey()">Save</button></div>
+  </div></div>
+</div>
+
+<script>/*__JS__*/</script>
+</body>
+</html>

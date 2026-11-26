@@ -1,0 +1,12 @@
+# First matching rule wins; owners inside a rule take turns (round-robin).
+reps:
+  - {key: ae_enterprise, name: Jordan Blake, email: jordan@ledgerguard.example}
+  - {key: ae_core_1, name: Priya Shah, email: priya@ledgerguard.example}
+  - {key: ae_core_2, name: Marcus Lee, email: marcus@ledgerguard.example}
+  - {key: sdr_1, name: Ana Torres, email: ana@ledgerguard.example}
+  - {key: sdr_2, name: Sam Okafor, email: sam@ledgerguard.example}
+rules:
+  - {name: "Tier A, regulated segment", when: {tier: A, segment_in: [banking and BaaS, lending, crypto and stablecoins]}, owners: [ae_enterprise]}
+  - {name: "Tier A", when: {tier: A}, owners: [ae_core_1, ae_core_2]}
+  - {name: Tier B, when: {tier: B}, owners: [sdr_1, sdr_2]}
+  - {name: Nurture, when: {}, owners: [sdr_2]}

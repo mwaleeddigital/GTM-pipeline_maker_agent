@@ -1,0 +1,40 @@
+# Real US fintech companies with public job boards. kind: greenhouse | ashby, token: the board name.
+companies:
+  - {name: Stripe, domain: stripe.com, segment: payments, kind: greenhouse, token: stripe}
+  - {name: Brex, domain: brex.com, segment: spend management, kind: greenhouse, token: brex}
+  - {name: Ramp, domain: ramp.com, segment: spend management, kind: ashby, token: ramp, news: '"Ramp" fintech OR card OR expense'}
+  - {name: Affirm, domain: affirm.com, segment: lending, kind: greenhouse, token: affirm}
+  - {name: Robinhood, domain: robinhood.com, segment: wealth and brokerage, kind: greenhouse, token: robinhood}
+  - {name: SoFi, domain: sofi.com, segment: banking and BaaS, kind: greenhouse, token: sofi}
+  - {name: Chime, domain: chime.com, segment: banking and BaaS, kind: greenhouse, token: chime, news: '"Chime" fintech OR bank OR banking'}
+  - {name: Mercury, domain: mercury.com, segment: banking and BaaS, kind: greenhouse, token: mercury, news: '"Mercury" fintech OR banking OR bank'}
+  - {name: Plaid, domain: plaid.com, segment: payments, kind: ashby, token: plaid, news: '"Plaid" fintech OR API OR payments'}
+  - {name: Modern Treasury, domain: moderntreasury.com, segment: payments, kind: ashby, token: moderntreasury}
+  - {name: Column, domain: column.com, segment: banking and BaaS, kind: ashby, token: column, news: '"Column" bank OR banking'}
+  - {name: Treasury Prime, domain: treasuryprime.com, segment: banking and BaaS, kind: greenhouse, token: treasuryprime}
+  - {name: Rho, domain: rho.co, segment: banking and BaaS, kind: ashby, token: rho, news: '"Rho" banking OR fintech'}
+  - {name: Lithic, domain: lithic.com, segment: card issuing, kind: greenhouse, token: lithic, exclude: 'Equity Partners|PwC'}
+  - {name: Highnote, domain: highnote.com, segment: card issuing, kind: greenhouse, token: highnote}
+  - {name: Upgrade, domain: upgrade.com, segment: lending, kind: greenhouse, token: upgrade, news: '"Upgrade" fintech OR loans OR card'}
+  - {name: Upstart, domain: upstart.com, segment: lending, kind: greenhouse, token: upstart}
+  - {name: Oportun, domain: oportun.com, segment: lending, kind: greenhouse, token: oportun}
+  - {name: Figure, domain: figure.com, segment: lending, kind: greenhouse, token: figure, news: '"Figure" lending OR blockchain OR HELOC'}
+  - {name: Pagaya, domain: pagaya.com, segment: lending, kind: greenhouse, token: pagaya}
+  - {name: Kikoff, domain: kikoff.com, segment: lending, kind: greenhouse, token: kikoff}
+  - {name: EarnIn, domain: earnin.com, segment: lending, kind: greenhouse, token: earnin}
+  - {name: Dave, domain: dave.com, segment: banking and BaaS, kind: ashby, token: dave, news: '"Dave" banking OR fintech OR neobank'}
+  - {name: Flex, domain: getflex.com, segment: payments, kind: greenhouse, token: flex, news: '"Flex" rent OR fintech'}
+  - {name: BILL, domain: bill.com, segment: payments, kind: greenhouse, token: billcom}
+  - {name: Payoneer, domain: payoneer.com, segment: payments, kind: greenhouse, token: payoneer}
+  - {name: Coinbase, domain: coinbase.com, segment: crypto and stablecoins, kind: greenhouse, token: coinbase}
+  - {name: Gemini, domain: gemini.com, segment: crypto and stablecoins, kind: greenhouse, token: gemini, news: '"Gemini" crypto exchange', exclude: 'Google|DeepMind|AI model|chatbot|Robotics|Nano Banana'}
+  - {name: Paxos, domain: paxos.com, segment: crypto and stablecoins, kind: ashby, token: paxos}
+  - {name: Betterment, domain: betterment.com, segment: wealth and brokerage, kind: greenhouse, token: betterment}
+  - {name: Public, domain: public.com, segment: wealth and brokerage, kind: greenhouse, token: public, news: '"Public.com"', match: Public.com}
+  - {name: Acorns, domain: acorns.com, segment: wealth and brokerage, kind: ashby, token: acorns}
+  - {name: Alloy, domain: alloy.com, segment: identity and fraud, kind: greenhouse, token: alloy, news: '"Alloy" identity OR fraud OR fintech'}
+  - {name: Sardine, domain: sardine.ai, segment: identity and fraud, kind: ashby, token: sardine, news: '"Sardine" fraud OR fintech'}
+  - {name: Socure, domain: socure.com, segment: identity and fraud, kind: ashby, token: socure}
+  - {name: NerdWallet, domain: nerdwallet.com, segment: personal finance, kind: ashby, token: nerdwallet}
+  - {name: Carta, domain: carta.com, segment: equity and software, kind: greenhouse, token: carta, news: '"Carta" equity OR "cap table" OR fintech', exclude: 'Macallan|whisk|Nautica'}
+  - {name: Blend, domain: blend.com, segment: equity and software, kind: greenhouse, token: blend, exclude: 'smoothie|blender|coffee', news: '"Blend Labs" OR "Blend" mortgage'}

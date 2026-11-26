@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+data/pipeline.db*
+data/cache/
+output/
+frontend/node_modules/
+frontend/dist/tailwind.css
+*.egg-info/

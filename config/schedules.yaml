@@ -1,0 +1,6 @@
+# Cron in UTC. `pipeline-maker schedule` runs these; .github/workflows/daily.yml runs the daily one in CI.
+jobs:
+  - {name: Morning signal sweep, when: "Weekdays 12:00 UTC", cron: "0 12 * * 1-5", workflow: signal_watchlist}
+  - {name: Hiring signals, when: "Weekdays 12:30 UTC", cron: "30 12 * * 1-5", workflow: hiring_signals}
+  - {name: Weekly CRM hygiene, when: "Mondays 13:00 UTC", cron: "0 13 * * 1", workflow: crm_hygiene}
+  - {name: Monday funnel report, when: "Mondays 13:30 UTC", cron: "30 13 * * 1", workflow: funnel_report}

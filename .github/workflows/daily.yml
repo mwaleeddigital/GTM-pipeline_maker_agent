@@ -1,0 +1,25 @@
+# The Schedule trigger without a server: runs the morning workflows on weekdays. The database is carried
+# from run to run in the Actions cache, so "newly hot" means new since yesterday.
+name: daily signals
+on:
+  schedule: [{cron: "0 12 * * 1-5"}]
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: data/pipeline.db
+          key: pipeline-db-${{ github.run_id }}
+          restore-keys: pipeline-db-
+      - run: |
+          python -m pipeline_maker.cli run hiring_signals --no-chain --trigger schedule
+          python -m pipeline_maker.cli run signal_watchlist --trigger schedule
+          python -m pipeline_maker.cli run funnel_report --trigger schedule
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

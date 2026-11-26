@@ -1,0 +1,52 @@
+# Who the agent is building pipeline for. The seller is fictional; the market it targets is real.
+seller:
+  name: Ledgerguard
+  offering: >
+    Compliance operations software for US fintechs: KYC and KYB review queues, AML alert triage,
+    and audit-ready evidence packs for partner banks and regulators.
+  proof: Teams cut alert review time by automating evidence collection and case notes.
+
+icp:
+  country: US
+  industry: fintech
+  # segment weight: how much compliance load the business model carries
+  segments:
+    banking and BaaS: 30
+    lending: 28
+    payments: 26
+    crypto and stablecoins: 26
+    card issuing: 24
+    spend management: 20
+    wealth and brokerage: 20
+    identity and fraud: 12
+    personal finance: 8
+    equity and software: 6
+
+  personas:
+    - {title: Head of Compliance, keywords: [compliance, bsa, aml, risk]}
+    - {title: VP Risk, keywords: [risk, fraud, credit risk]}
+    - {title: Head of Operations, keywords: [operations, ops, payments ops]}
+
+signals:
+  # weight = points when fresh; half_life = days until half the points are gone
+  hiring_compliance: {weight: 30, half_life: 45, label: Hiring compliance or AML staff}
+  hiring_risk_fraud: {weight: 22, half_life: 45, label: Hiring risk or fraud staff}
+  hiring_ops: {weight: 12, half_life: 45, label: Hiring operations staff}
+  regulatory_news: {weight: 30, half_life: 90, label: Regulatory news}
+  funding: {weight: 18, half_life: 120, label: Raised funding}
+  product_launch: {weight: 14, half_life: 60, label: New product or licence}
+  leadership_change: {weight: 16, half_life: 90, label: New leader}
+
+# Job titles are sorted into these buckets. `pain` buckets are buying signals for the seller.
+role_taxonomy:
+  # Checked in this order; the first bucket whose keywords match the title wins. People and engineering come
+  # first so "Recruiter, Compliance" or "ML Engineer, Fraud" are not read as compliance or fraud hiring.
+  people: {pain: false, keywords: [people, recruit, recruiter, recruiting, talent, hr, human resources, workplace]}
+  engineering: {pain: false, keywords: [engineer, engineering, developer, sre, infrastructure, data scientist, machine learning, architect, tech lead]}
+  compliance: {pain: true, signal: hiring_compliance, keywords: [compliance, bsa, aml, kyc, kyb, sanctions, regulatory, licensing, financial crimes, fincrime, audit, consumer protection]}
+  risk_fraud: {pain: true, signal: hiring_risk_fraud, keywords: [risk, fraud, credit policy, disputes, chargeback, trust & safety, trust and safety, underwriting, underwriter]}
+  go_to_market: {pain: false, keywords: [sales, account executive, marketing, growth, partnerships, customer success, solutions, business development]}
+  operations: {pain: true, signal: hiring_ops, keywords: [operations, ops, payments operations, reconciliation, onboarding specialist, support operations]}
+  other: {pain: false, keywords: []}
+
+tiers: {A: 75, B: 55}
